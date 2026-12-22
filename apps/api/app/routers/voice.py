@@ -110,7 +110,7 @@ def get_voice_config() -> VoiceConfigResponse:
     key = settings.gemini_api_key.strip()
     return VoiceConfigResponse(
         live_voice_enabled=bool(key),
-        key_format_ok=key.startswith("AIza") if key else False,
+        key_format_ok=len(key) >= 20,
         voice_name=settings.ron_voice_name,
         language_code=settings.ron_voice_language,
         model=settings.gemini_live_model,
