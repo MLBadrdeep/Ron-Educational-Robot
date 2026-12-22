@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import SessionLocal, init_db
-from app.routers import chat, curriculum, guardian, health, quiz
+from app.routers import chat, curriculum, guardian, health, quiz, voice
 from app.seed import seed_initial_data
 
 _init_lock = threading.Lock()
@@ -68,3 +68,4 @@ app.include_router(curriculum.router)
 app.include_router(chat.router)
 app.include_router(quiz.router)
 app.include_router(guardian.router)
+app.include_router(voice.router)

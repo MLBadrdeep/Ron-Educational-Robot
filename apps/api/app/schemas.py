@@ -170,3 +170,29 @@ class HealthResponse(BaseModel):
     ai_provider_active: str
     ollama_available: bool
     ollama_model: str
+
+
+class VoiceConfigResponse(BaseModel):
+    live_voice_enabled: bool
+    voice_name: str
+    language_code: str
+    model: str
+    input_sample_rate: int
+    output_sample_rate: int
+
+
+class LiveVoiceSessionRequest(BaseModel):
+    lesson_id: str
+    learner_id: str = Field(default="learner-youssef")
+
+
+class LiveVoiceSessionResponse(BaseModel):
+    token: str
+    model: str
+    api_version: str
+    expires_at: str
+    voice_name: str
+    language_code: str
+    input_sample_rate: int
+    output_sample_rate: int
+    lesson_title_ar: str

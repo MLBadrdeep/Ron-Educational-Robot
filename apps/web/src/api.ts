@@ -83,6 +83,27 @@ export interface HealthResponse {
   ollama_model: string;
 }
 
+export interface VoiceConfigResponse {
+  live_voice_enabled: boolean;
+  voice_name: string;
+  language_code: string;
+  model: string;
+  input_sample_rate: number;
+  output_sample_rate: number;
+}
+
+export interface LiveVoiceSessionResponse {
+  token: string;
+  model: string;
+  api_version: string;
+  expires_at: string;
+  voice_name: string;
+  language_code: string;
+  input_sample_rate: number;
+  output_sample_rate: number;
+  lesson_title_ar: string;
+}
+
 export interface GuardianOverviewResponse {
   learner_id: string;
   display_name: string;
@@ -150,6 +171,12 @@ export interface UploadCurriculumResponse {
 
 export const api = {
   getHealth: () => request<HealthResponse>("/api/v1/health"),
+  getVoiceConfig: () => request<VoiceConfigResponse>("/api/v1/voice/config"),
+  createLiveVoiceSession: (lesson_id: string, learner_id: string) =>
+    request<LiveVoiceSessionResponse>("/api/v1/voice/live-session", {
+      method: "POST",
+      body: JSON.stringify({ lesson_id, learner_id }),
+    }),
   getCurriculumTree: () => request<CurriculumTreeResponse>("/api/v1/curriculum/tree"),
   askRon: (payload: {
     learner_id: string;

@@ -192,3 +192,51 @@ def test_conversational_greeting_and_simplify_followup(client: TestClient):
     )
     assert simplify.status_code == 200
     assert simplify.json()["evidence_status"] == "grounded"
+
+
+def test_voice_config_returns_bakeeza_voice(client: TestClient):
+    resp = client.get("/api/v1/voice/config")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["voice_name"] == "Aoede"
+    assert data["language_code"] == "ar"
+    assert data["input_sample_rate"] == 16000
+    assert data["output_sample_rate"] == 24000
+
+
+def test_live_voice_session_requires_api_key(client: TestClient, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    resp = client.post(
+        "/api/v1/voice/live-session",
+        json={"lesson_id": "les-g4-sci-adaptation", "learner_id": "learner-youssef"},
+    )
+    assert resp.status_code == 503
+
+
+def test_live_voice_session_mints_token(client: TestClient, monkeypatch):
+    from app.config import settings
+    from app.routers import voice as voice_router
+
+    captured: dict = {}
+
+    def fake_mint(system_instruction: str) -> tuple[str, str]:
+        captured["instruction"] = system_instruction
+        return "auth_tokens/fake-token-123", "2026-12-22T18:00:00+00:00"
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key-not-real")
+    monkeypatch.setattr(voice_router, "mint_ephemeral_token", fake_mint)
+
+    resp = client.post(
+        "/api/v1/voice/live-session",
+        json={"lesson_id": "les-g4-sci-adaptation", "learner_id": "learner-youssef"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["token"] == "auth_tokens/fake-token-123"
+    assert data["voice_name"] == "Aoede"
+    assert data["language_code"] == "ar"
+    assert data["input_sample_rate"] == 16000
+    assert data["output_sample_rate"] == 24000
+    assert "التكيف" in captured["instruction"]

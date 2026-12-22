@@ -28,6 +28,17 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
     embedding_dim: int = 64
 
+    # Gemini Live natural Egyptian Arabic voice (ported from Bakeeza / program_voice)
+    gemini_api_key: str = ""
+    gemini_live_model: str = "gemini-3.8-live"
+    gemini_api_version: str = "v1alpha"
+    ron_voice_name: str = "Aoede"
+    ron_voice_language: str = "ar"
+    audio_input_sample_rate: int = 16000
+    audio_output_sample_rate: int = 24000
+    live_session_ttl_seconds: int = 1800
+    live_new_session_window_seconds: int = 60
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

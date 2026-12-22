@@ -7,11 +7,13 @@ import {
   type HealthResponse,
   type LessonOut,
   type SubjectOut,
+  type VoiceConfigResponse,
 } from "./api";
 import { GuardianView } from "./components/GuardianView";
 import { QuizPanel } from "./components/QuizPanel";
 import { RonMascot, type RonMood } from "./components/RonMascot";
 import { VoiceCompanionStage } from "./components/VoiceCompanionStage";
+import { useGeminiLiveSession } from "./hooks/useGeminiLiveSession";
 import { useVoice } from "./hooks/useVoice";
 
 interface ChatMessage {
@@ -29,7 +31,9 @@ export default function App() {
   const [studentTab, setStudentTab] = useState<"voice" | "chat" | "quiz">("voice");
   const [continuousFlow, setContinuousFlow] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [voiceConfig, setVoiceConfig] = useState<VoiceConfigResponse | null>(null);
   const [curriculum, setCurriculum] = useState<CurriculumTreeResponse | null>(null);
+  const liveSession = useGeminiLiveSession();
   const [selectedGradeId, setSelectedGradeId] = useState<string>("");
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
   const [selectedLessonId, setSelectedLessonId] = useState<string>("");
@@ -44,14 +48,16 @@ export default function App() {
 
   const loadBootstrap = useCallback(async () => {
     try {
-      const [h, tree, ov] = await Promise.all([
+      const [h, tree, ov, vc] = await Promise.all([
         api.getHealth(),
         api.getCurriculumTree(),
         api.getGuardianOverview(LEARNER_ID),
+        api.getVoiceConfig().catch(() => null),
       ]);
       setHealth(h);
       setCurriculum(tree);
       setStars(ov.stars_earned);
+      if (vc) setVoiceConfig(vc);
       setApiError(null);
 
       if (!selectedGradeId && tree.grades.length > 0) {
@@ -170,6 +176,7 @@ export default function App() {
   }, [messages, sending]);
 
   const handleSelectGrade = (grade: GradeOut) => {
+    void liveSession.disconnect();
     setSelectedGradeId(grade.id);
     const firstSub = grade.subjects[0];
     setSelectedSubjectId(firstSub?.id || "");
@@ -178,12 +185,14 @@ export default function App() {
   };
 
   const handleSelectSubject = (subj: SubjectOut) => {
+    void liveSession.disconnect();
     setSelectedSubjectId(subj.id);
     setSelectedLessonId(subj.lessons[0]?.id || "");
     setMessages([]);
   };
 
   const handleSelectLesson = (lesson: LessonOut) => {
+    void liveSession.disconnect();
     setSelectedLessonId(lesson.id);
     setMessages([]);
   };
@@ -232,6 +241,7 @@ export default function App() {
               className={view === "guardian" ? "active" : ""}
               onClick={() => {
                 voice.stopSpeaking();
+                void liveSession.disconnect();
                 setView("guardian");
               }}
             >
@@ -332,6 +342,7 @@ export default function App() {
                   className={studentTab === "chat" ? "active" : ""}
                   onClick={() => {
                     voice.stopListening();
+                    void liveSession.disconnect();
                     setStudentTab("chat");
                   }}
                 >
@@ -343,6 +354,7 @@ export default function App() {
                   onClick={() => {
                     voice.stopListening();
                     voice.stopSpeaking();
+                    void liveSession.disconnect();
                     setStudentTab("quiz");
                   }}
                 >
@@ -354,6 +366,9 @@ export default function App() {
             {studentTab === "voice" && currentLesson ? (
               <VoiceCompanionStage
                 lesson={currentLesson}
+                learnerId={LEARNER_ID}
+                voiceConfig={voiceConfig}
+                liveSession={liveSession}
                 mood={ronMood}
                 isListening={voice.isListening}
                 isSpeaking={voice.isSpeaking}

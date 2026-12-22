@@ -1390,6 +1390,75 @@ button {
   color: rgba(204, 251, 241, 0.75);
 }
 
+.live-voice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(52, 211, 153, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #d1fae5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.live-voice-hint {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.live-voice-hint code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.live-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-live-ctrl {
+  border: 1.5px solid rgba(94, 234, 212, 0.55);
+  background: rgba(45, 212, 191, 0.16);
+  color: #f0fdfa;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.btn-live-ctrl.muted {
+  border-color: #fb7185;
+  background: rgba(225, 29, 72, 0.26);
+  color: #ffe4e6;
+}
+
+.btn-live-end {
+  border: 1.5px solid rgba(248, 113, 113, 0.65);
+  background: rgba(220, 38, 38, 0.22);
+  color: #fee2e2;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.btn-live-end:hover {
+  background: rgba(220, 38, 38, 0.4);
+}
+
 @media (max-width: 960px) {
   .student-layout,
   .guardian-grid {
