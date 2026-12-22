@@ -11,7 +11,10 @@ from sqlalchemy import (
     TypeDecorator,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from pgvector.sqlalchemy import Vector
+try:
+    from pgvector.sqlalchemy import Vector
+except ImportError:  # pragma: no cover
+    Vector = None  # type: ignore[assignment]
 
 from app.config import settings
 from app.db import Base
@@ -32,7 +35,7 @@ class EmbeddingVector(TypeDecorator):
         self.dim = dim
 
     def load_dialect_impl(self, dialect):
-        if dialect.name == "postgresql":
+        if dialect.name == "postgresql" and Vector is not None:
             return dialect.type_descriptor(Vector(self.dim))
         return dialect.type_descriptor(JSON())
 

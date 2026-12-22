@@ -1,4 +1,18 @@
+import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    # Vercel serverless filesystem is read-only except /tmp
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/ron_prototype.db"
+    return "sqlite:///./ron_prototype.db"
+
+
+def _default_ai_mode() -> str:
+    if os.environ.get("VERCEL"):
+        return "mock"
+    return "auto"
 
 
 class Settings(BaseSettings):
@@ -6,8 +20,8 @@ class Settings(BaseSettings):
 
     app_name: str = "Ron Educational Companion API"
     app_version: str = "0.1.0-prototype"
-    database_url: str = "sqlite:///./ron_prototype.db"
-    ai_mode: str = "auto"  # auto | ollama | mock
+    database_url: str = _default_database_url()
+    ai_mode: str = _default_ai_mode()  # auto | ollama | mock
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
     ollama_timeout_seconds: float = 25.0

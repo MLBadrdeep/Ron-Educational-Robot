@@ -63,7 +63,7 @@ export default function App() {
         if (l) setSelectedLessonId(l.id);
       }
     } catch {
-      setApiError("تعذر الاتصال بخادم رون المحلي (http://localhost:8000). تأكد من تشغيل الـ API.");
+      setApiError("تعذر الاتصال بخادم رون (API). تأكد من تشغيل الخادم وإعدادات الاتصال.");
     }
   }, [selectedGradeId]);
 
