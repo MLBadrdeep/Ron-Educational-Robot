@@ -1,0 +1,53 @@
+# Ron Educational Companion — Prototype Stack (PostgreSQL + pgvector + FastAPI + React)
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: ron-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ron}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ron_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ron_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ron_pgdata:/var/lib/postgresql/data
+      - ./infra/docker/init-pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ron} -d ${POSTGRES_DB:-ron_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: ron-api
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ron}:${POSTGRES_PASSWORD:-ron_local_dev}@db:5432/${POSTGRES_DB:-ron_db}
+      AI_MODE: ${AI_MODE:-auto}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: ron-web
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  ron_pgdata:
