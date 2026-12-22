@@ -15,6 +15,15 @@ def _default_ai_mode() -> str:
     return "auto"
 
 
+def _default_gemini_api_key() -> str:
+    return (
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("ron_voice")
+        or os.environ.get("RON_VOICE")
+        or ""
+    ).strip()
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -29,7 +38,7 @@ class Settings(BaseSettings):
     embedding_dim: int = 64
 
     # Gemini Live natural Egyptian Arabic voice (ported from Bakeeza / program_voice)
-    gemini_api_key: str = ""
+    gemini_api_key: str = _default_gemini_api_key()
     gemini_live_model: str = "gemini-3.8-live"
     gemini_api_version: str = "v1alpha"
     ron_voice_name: str = "Aoede"
