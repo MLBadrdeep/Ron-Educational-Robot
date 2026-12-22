@@ -174,6 +174,7 @@ class HealthResponse(BaseModel):
 
 class VoiceConfigResponse(BaseModel):
     live_voice_enabled: bool
+    key_format_ok: bool = True
     voice_name: str
     language_code: str
     model: str

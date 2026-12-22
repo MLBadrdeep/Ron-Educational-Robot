@@ -140,7 +140,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    let detail = `HTTP ${res.status}`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (typeof err.detail === "string" && err.detail.trim()) {
+        detail = err.detail;
+      }
+    } catch {
+      // ignore non-JSON error bodies
+    }
+    throw new Error(detail);
   }
   return res.json() as Promise<T>;
 }

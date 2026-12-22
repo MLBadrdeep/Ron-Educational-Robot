@@ -39,8 +39,8 @@ class Settings(BaseSettings):
 
     # Gemini Live natural Egyptian Arabic voice (ported from Bakeeza / program_voice)
     gemini_api_key: str = _default_gemini_api_key()
-    gemini_live_model: str = "gemini-3.8-live"
-    gemini_api_version: str = "v1alpha"
+    gemini_live_model: str = "gemini-4-live"
+    gemini_api_version: str = "v1beta"
     ron_voice_name: str = "Aoede"
     ron_voice_language: str = "ar"
     audio_input_sample_rate: int = 16000
